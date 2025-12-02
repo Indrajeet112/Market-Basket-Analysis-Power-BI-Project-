@@ -1,0 +1,39 @@
+Transaction → product list code-
+import matplotlib
+matplotlib.use("Agg")   # REQUIRED for Power BI
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from itertools import combinations
+
+# Power BI automatically gives dataset → variable "dataset"
+df = dataset.copy()
+
+# Step 1: Transaction → product list
+basket = df.groupby("TransactionID")["Product"].apply(list)
+
+# Step 2: Top products
+top_products = df["Product"].value_counts().head(8).index.tolist()
+
+# Step 3: Empty matrix
+matrix = pd.DataFrame(0, index=top_products, columns=top_products)
+
+# Step 4: Fill matrix with co-occurrence counts
+for items in basket:
+    items_f = [i for i in items if i in top_products]
+    for a, b in combinations(items_f, 2):
+        matrix.at[a, b] += 1
+        matrix.at[b, a] += 1
+
+# Step 5: Plot heatmap
+plt.figure(figsize=(7,5), dpi=130)
+sns.heatmap(matrix, cmap="YlGnBu", annot=True, fmt="d", linewidths=0.5)
+
+plt.title("Product Co-Occurrence Heatmap", color="white", fontsize=12)
+plt.xticks(rotation=45, ha="right", color="white")
+plt.yticks(color="white")
+
+plt.gca().set_facecolor("black")
+plt.tight_layout()
+plt.show()
