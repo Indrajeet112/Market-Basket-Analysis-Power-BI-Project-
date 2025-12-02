@@ -1,0 +1,35 @@
+Average_Frequency = 
+AVERAGE ( product_pair_counts[Frequency] )
+
+Most_Frequent_Product = 
+VAR MaxFreq =
+    MAX ( product_pair_counts[Frequency] )
+RETURN
+CALCULATE (
+    MAX ( product_pair_counts[Product_Pair] ),
+    product_pair_counts[Frequency] = MaxFreq
+)
+
+Most_Frequent_Product_Column = 
+MAX ( product_pair_counts[Frequency] )
+
+
+Selected Product = SELECTEDVALUE(market_basket_transactions[Product])
+
+Top Pair = 
+VAR Pair =
+    TOPN(
+        1,
+        product_pair_counts,
+        product_pair_counts[Frequency],
+        DESC
+    )
+RETURN
+    CONCATENATEX(Pair, product_pair_counts[Product_Pair], ", ")
+
+
+Pair_FirstProduct = 
+VAR txt = product_pair_counts[Product_Pair]
+VAR pos = FIND(",", txt, 1, 0)   -- 0 means not found
+RETURN
+IF(pos = 0, BLANK(), LEFT(txt, pos - 1))
